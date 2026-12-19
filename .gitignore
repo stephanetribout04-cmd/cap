@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-worker
+.env
+.env.local
+*.log
+.DS_Store
+/freebuff-sites-build/
+.wrangler/
+shots/
