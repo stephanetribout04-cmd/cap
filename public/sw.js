@@ -1,12 +1,15 @@
 /* Service worker de Cap : coquille de l'application en cache, API toujours en réseau. */
-const CACHE = "cap-shell-v1";
-const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHE = "cap-shell-v2";
+const scope = self.registration.scope;
+const appUrl = (path) => new URL(path, scope).href;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) =>
+        cache.addAll(["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon.svg"].map(appUrl)),
+      )
       .catch(() => undefined)
       .then(() => self.skipWaiting()),
   );
@@ -35,10 +38,10 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put("/", copy)).catch(() => undefined);
+          caches.open(CACHE).then((cache) => cache.put(appUrl("./"), copy)).catch(() => undefined);
           return response;
         })
-        .catch(() => caches.match("/").then((cached) => cached || caches.match("/index.html"))),
+        .catch(() => caches.match(appUrl("./")).then((cached) => cached || caches.match(appUrl("index.html")))),
     );
     return;
   }
@@ -55,7 +58,7 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match("/"));
+        .catch(() => caches.match(appUrl("./")));
     }),
   );
 });
